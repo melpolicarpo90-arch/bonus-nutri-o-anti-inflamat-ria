@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guia de Nutrição Anti-inflamatória - Joelho Forte</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Configuração do Tailwind -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            nutrition: {
+              50: '#f0fdf4',
+              100: '#dcfce7',
+              500: '#16a34a',
+              600: '#15803d',
+              750: '#14532d',
+              900: '#052e16',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- React e ReactDOM UMD (Versões Globais Estáveis) -->
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+
+  <!-- Babel Standalone para compilar JSX sem módulos -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans antialiased min-h-screen">
+
+  <div id="root" class="w-full max-w-5xl mx-auto p-3 md:p-6 h-auto"></div>
+
+  <!-- Script da Aplicação React (Compilação Direta) -->
+  <script type="text/babel">
+    const { useState, useEffect, useMemo } = React;
+
+    // Componentes de Ícones SVG nativos e leves para garantir 100% de estabilidade
+    const Icons = {
+      Apple: (props) => (
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
+          <path d="M12 22c4.97 0 9-3.03 9-7 0-3.66-3-5.44-6-6s-4.5-1-6.5-1c-2.31 0-5.5 1.78-5.5 6 0 3.97 4.03 7 9 7z"/>
+          <path d="M12 8V2"/>
+        </svg>
+      ),
+      Flame: (props) => (
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
+          <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>
+        </svg>
+      ),
+      Droplets: (props) => (
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
+          <path d="M12 22a7 7 0 0 0 7-7c0-4.3-7-13-7-13S5 10.7 5 15a7 7 0 0 0 7 7z"/>
+        </svg>
+      ),
+      Info: (props) => (
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="12" y1="16" x2="12" y2="12"/>
+          <line x1="12" y1="8" x2="12.01" y2="8"/>
+        </svg>
+      ),
+      Sparkles: (props) => (
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
+          <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>
+        </svg>
+      ),
+      Check: (props) => (
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" {...props}>
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+      ),
+      ChevronDown: (props) => (
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
+          <polyline points="6 9 12 15 18 9"/>
+        </svg>
+      ),
+      ChevronUp: (props) => (
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
+          <polyline points="18 15 12 9 6 15"/>
+        </svg>
+      ),
+      TrendingDown: (props) => (
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
+          <polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/>
+          <polyline points="17 18 23 18 23 12"/>
+        </svg>
+      ),
+      ShieldAlert: (props) => (
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          <line x1="12" y1="8" x2="12" y2="12"/>
+          <line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+      )
+    };
+
+    const FOOD_DATABASE = [
+      {
+        id: 'gold_1',
+        name: 'Cúrcuma (Açafrão-da-terra)',
+        category: 'champions',
+        desc: 'Contém curcumina, um dos polifenóis mais potentes contra a inflamação de articulações e cartilagens.',
+        usage: 'Consuma de manhã associado a pimenta preta (piperina) para aumentar a absorção em até 2000%.',
+        color: 'border-amber-400 bg-amber-50 text-amber-900'
+      },
+      {
+        id: 'gold_2',
+        name: 'Gengibre Fresco',
+        category: 'champions',
+        desc: 'Rico em gingeróis, atua inibindo as citocinas pró-inflamatórias que agravam dores nos joelhos.',
+        usage: 'Use ralado em sucos, shots matinais ou infusão de chás ao longo do dia.',
+        color: 'border-yellow-400 bg-yellow-50/70 text-yellow-900'
+      },
+      {
+        id: 'gold_3',
+        name: 'Peixes Gordos (Sardinha, Atum)',
+        category: 'champions',
+        desc: 'Principais fontes de ácidos graxos Ômega-3 (EPA e DHA) que auxiliam na redução do atrito articular.',
+        usage: 'Consuma pelo menos 2 a 3 vezes por semana ou sob orientação de suplementação ativa.',
+        color: 'border-sky-400 bg-sky-50 text-sky-900'
+      },
+      {
+        id: 'gold_4',
+        name: 'Azeite de Oliva Extra Virgem',
+        category: 'champions',
+        desc: 'Contém oleocantal, um composto natural que atua de forma similar aos analgésicos e anti-inflamatórios.',
+        usage: 'Utilize cru nas saladas e preparações prontas. Evite aquecê-lo a altas temperaturas.',
+        color: 'border-emerald-400 bg-emerald-50 text-emerald-900'
+      },
+      {
+        id: 'gold_5',
+        name: 'Frutas Vermelhas (Morango, Mirtilo)',
+        category: 'champions',
+        desc: 'Carregadas de antocianinas que neutralizam os radicais livres que degradam o colágeno das articulações.',
+        usage: 'Excelente opção de lanche da tarde acompanhado de sementes de linhaça ou chia.',
+        color: 'border-rose-400 bg-rose-50 text-rose-900'
+      },
+      {
+        id: 'villain_1',
+        name: 'Açúcar Refinado e Xaropes',
+        category: 'villains',
+        desc: 'Desencadeia a liberação de mensageiros inflamatórios (citocinas) e acelera a oxidação celular.',
+        substitute: 'Substitua por frutas frescas de baixo índice glicêmico ou estévia pura.',
+        color: 'border-red-200 bg-red-50 text-red-900'
+      },
+      {
+        id: 'villain_2',
+        name: 'Óleos Vegetais Refinados (Soja, Milho)',
+        category: 'villains',
+        desc: 'Extremamente ricos em Ômega-6 de baixa qualidade, que desregula a proporção celular de desinflamação.',
+        substitute: 'Utilize azeite de oliva, óleo de coco ou manteiga ghee moderadamente.',
+        color: 'border-red-200 bg-red-50 text-red-900'
+      },
+      {
+        id: 'villain_3',
+        name: 'Ultraprocessados e Embutidos',
+        category: 'villains',
+        desc: 'Repletos de gordura trans, sódio excessivo e conservantes que elevam marcadores inflamatórios sistêmicos.',
+        substitute: 'Foque em alimentos frescos que vêm direto da natureza (descascar mais e desembalar menos).',
+        color: 'border-red-200 bg-red-50 text-red-900'
+      }
+    ];
+
+    function App() {
+      const [weight, setWeight] = useState(() => {
+        try {
+          const saved = localStorage.getItem('nutri_weight');
+          return saved ? parseInt(saved) : 70;
+        } catch { return 70; }
+      });
+
+      const [completedHabits, setCompletedHabits] = useState(() => {
+        try {
+          const saved = localStorage.getItem('nutri_completed_habits');
+          return saved ? JSON.parse(saved) : {};
+        } catch { return {}; }
+      });
+
+      const [activeTab, setActiveTab] = useState('foods'); // foods | habits
+
+      const [foodFilter, setFoodFilter] = useState('champions'); // champions | villains
+
+      // Persistência automática
+      useEffect(() => {
+        try {
+          localStorage.setItem('nutri_weight', weight);
+        } catch(e) {}
+      }, [weight]);
+
+      useEffect(() => {
+        try {
+          localStorage.setItem('nutri_completed_habits', JSON.stringify(completedHabits));
+        } catch(e) {}
+      }, [completedHabits]);
+
+      const hydrationGoal = useMemo(() => {
+        return Math.round(weight * 35);
+      }, [weight]);
+
+      // Lista de hábitos do dia otimizada (sem os chás e shots, redistribuída para somar 100%)
+      const habitsList = [
+        { id: 'h_water', text: 'Atingir a meta de hidratação articular diária', score: 40 },
+        { id: 'h_omega', text: 'Consumir fontes de Ômega-3 (Sardinha/Chia/Suplemento)', score: 30 },
+        { id: 'h_sugar', text: 'Evitar alimentos com açúcar refinado e doces hoje', score: 30 }
+      ];
+
+      const handleToggleHabit = (habitId) => {
+        const todayStr = new Date().toISOString().slice(0, 10);
+        const key = `${todayStr}_${habitId}`;
+        setCompletedHabits(prev => ({
+          ...prev,
+          [key]: !prev[key]
+        }));
+      };
+
+      const dailyScore = useMemo(() => {
+        const todayStr = new Date().toISOString().slice(0, 10);
+        let score = 0;
+        habitsList.forEach(habit => {
+          const key = `${todayStr}_${habit.id}`;
+          if (completedHabits[key]) {
+            score += habit.score;
+          }
+        });
+        return score;
+      }, [completedHabits]);
+
+      return (
+        <div className="space-y-6">
+          
+          {/* Header principal */}
+          <header className="bg-gradient-to-br from-nutrition-900 via-nutrition-750 to-emerald-950 rounded-3xl p-5 md:p-8 text-white shadow-xl border border-nutrition-900">
+            <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
+              <div className="space-y-2">
+                <div className="flex items-center gap-2">
+                  <span className="bg-emerald-500 text-slate-950 text-xs font-black px-2.5 py-1 rounded-md uppercase tracking-wider">
+                    BÔNUS EXCLUSIVO
+                  </span>
+                  <span className="bg-white/10 text-emerald-200 text-xs font-semibold px-2.5 py-1 rounded-md">
+                    Guia de Alimentação e Suplementação
+                  </span>
+                </div>
+                <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight">
+                  Nutrição Anti-inflamatória
+                </h1>
+                <p className="text-emerald-200 text-sm md:text-base max-w-xl font-light">
+                  Acelere a recuperação das cartilagens e diminua as dores nos joelhos através de escolhas alimentares estratégicas e corretas.
+                </p>
+              </div>
+
+              {/* Box de Score do Dia */}
+              <div className="bg-white/10 backdrop-blur-md p-4 rounded-2xl border border-white/10 text-center w-full lg:w-48">
+                <div className="text-3xl font-black text-emerald-400">{dailyScore}%</div>
+                <div className="text-[10px] text-emerald-200 font-bold uppercase tracking-wider mt-1">Pontuação de Desinflamação Hoje</div>
+                <div className="mt-2 w-full bg-slate-900/40 h-2 rounded-full overflow-hidden p-0.5">
+                  <div 
+                    className="h-full bg-emerald-400 rounded-full transition-all duration-500"
+                    style={{ width: `${dailyScore}%` }}
+                  ></div>
+                </div>
+              </div>
+            </div>
+          </header>
+
+          {/* Seção 1: Calculadora Hidratação de Cartilagem */}
+          <section className="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+            <div className="md:col-span-4 text-center md:text-left space-y-2">
+              <div className="flex justify-center md:justify-start items-center gap-2 text-nutrition-600 font-bold">
+                <Icons.Droplets className="w-5 h-5 text-sky-500" />
+                <h3 className="text-sm font-extrabold uppercase tracking-wider">Lubrificação Articular</h3>
+              </div>
+              <p className="text-xs text-slate-500 leading-relaxed font-light">
+                O tecido da cartilagem é altamente hidrofílico (atrai água). Insira o seu peso para calcular a sua ingestão ótima diária.
+              </p>
+            </div>
+
+            <div className="md:col-span-4 flex items-center justify-center gap-4 bg-slate-50 p-4 rounded-2xl border border-slate-100">
+              <div className="text-center">
+                <label className="block text-[10px] font-bold text-slate-400 uppercase">Seu Peso Atual</label>
+                <div className="flex items-center gap-1.5 justify-center mt-1">
+                  <input
+                    type="number"
+                    value={weight}
+                    onChange={(e) => setWeight(Math.max(1, parseInt(e.target.value) || 0))}
+                    className="w-16 text-center font-black text-2xl text-slate-800 bg-transparent border-b-2 border-slate-200 focus:border-emerald-500 focus:outline-none"
+                  />
+                  <span className="font-bold text-slate-500 text-sm">kg</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="md:col-span-4 text-center p-4 bg-sky-50/50 rounded-2xl border border-sky-100 space-y-1">
+              <span className="text-[10px] font-bold text-sky-700 uppercase tracking-widest block">Sua Meta Diária de Água</span>
+              <strong className="text-2xl md:text-3xl font-black text-sky-900 block">
+                {(hydrationGoal / 1000).toFixed(2)} Litros
+              </strong>
+              <span className="text-[10px] text-slate-500 block leading-tight font-light">
+                Cerca de {Math.round(hydrationGoal / 250)} copos de 250ml distribuídos ao longo do dia.
+              </span>
+            </div>
+          </section>
+
+          {/* Navegação por abas */}
+          <div className="flex border-b border-slate-200 gap-1 overflow-x-auto pb-px">
+            <button
+              onClick={() => setActiveTab('foods')}
+              className={`pb-3 px-4 text-xs font-black uppercase tracking-wider transition-all whitespace-nowrap border-b-2 ${
+                activeTab === 'foods' 
+                  ? 'border-nutrition-600 text-nutrition-600' 
+                  : 'border-transparent text-slate-400 hover:text-slate-600'
+              }`}
+            >
+              🥦 Alimentos Recomendados
+            </button>
+            <button
+              onClick={() => setActiveTab('habits')}
+              className={`pb-3 px-4 text-xs font-black uppercase tracking-wider transition-all whitespace-nowrap border-b-2 ${
+                activeTab === 'habits' 
+                  ? 'border-nutrition-600 text-nutrition-600' 
+                  : 'border-transparent text-slate-400 hover:text-slate-600'
+              }`}
+            >
+              ⚡ Checklist Desinflamador
+            </button>
+          </div>
+
+          {/* CONTEÚDO DA ABA: ALIMENTOS */}
+          {activeTab === 'foods' && (
+            <div className="space-y-6">
+              
+              {/* Filtro de Categoria */}
+              <div className="flex gap-2">
+                <button
+                  onClick={() => setFoodFilter('champions')}
+                  className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+                    foodFilter === 'champions' 
+                      ? 'bg-emerald-100 text-emerald-800 ring-2 ring-emerald-200' 
+                      : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100'
+                  }`}
+                >
+                  <Icons.Apple className="w-4 h-4 text-emerald-600" /> Campeões da Desinflamação
+                </button>
+                <button
+                  onClick={() => setFoodFilter('villains')}
+                  className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+                    foodFilter === 'villains' 
+                      ? 'bg-red-50 text-red-800 ring-2 ring-red-100' 
+                      : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100'
+                  }`}
+                >
+                  <Icons.TrendingDown className="w-4 h-4 text-red-500" /> Alimentos para Evitar
+                </button>
+              </div>
+
+              {/* Grid de Alimentos */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {FOOD_DATABASE.filter(f => f.category === foodFilter).map((food) => (
+                  <div key={food.id} className={`p-5 rounded-2xl border transition-all hover:shadow-sm ${food.color}`}>
+                    <h4 className="font-extrabold text-sm md:text-base flex items-center gap-2">
+                      {foodFilter === 'champions' ? '🌱' : '⚠️'} {food.name}
+                    </h4>
+                    <p className="text-xs mt-2 leading-relaxed opacity-90 font-light">
+                      {food.desc}
+                    </p>
+                    
+                    <div className="mt-4 pt-3 border-t border-black/5 text-[11px] font-medium">
+                      {foodFilter === 'champions' ? (
+                        <span>💡 <strong className="font-semibold">Como utilizar:</strong> {food.usage}</span>
+                      ) : (
+                        <span>👉 <strong className="font-semibold">Substitua por:</strong> {food.substitute}</span>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Banner de Atenção */}
+              <div className="p-4 bg-amber-50 border border-amber-200 rounded-2xl flex flex-col md:flex-row items-start gap-3.5 text-xs text-amber-900 leading-relaxed">
+                <Icons.Info className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+                <div>
+                  <strong className="font-bold">Por que a Nutrição atua diretamente no Joelho?</strong>
+                  <p className="font-light mt-0.5">
+                    Processos inflamatórios nos joelhos (como condromalácia patelar e desgaste) são alimentados sistemicamente pela má alimentação. O excesso de açúcares e gorduras trans ativa vias inflamatórias, gerando mediadores de dor que migram para o líquido sinovial, desgastando e doendo com mais facilidade. O segredo é criar um ecossistema interno limpo e propício à reparação celular.
+                  </p>
+                </div>
+              </div>
+
+            </div>
+          )}
+
+          {/* CONTEÚDO DA ABA: CHECKLIST DIÁRIO */}
+          {activeTab === 'habits' && (
+            <div className="bg-white rounded-2xl p-5 md:p-6 shadow-sm border border-slate-100 space-y-5">
+              
+              <div className="space-y-1.5 pb-2 border-b border-slate-100">
+                <h3 className="text-sm font-bold text-slate-800">Seu Checklist de Hábitos Ativos</h3>
+                <p className="text-xs text-slate-400">
+                  Marque as conquistas nutricionais de hoje. Manter consistência aqui potencializa os resultados do treino físico!
+                </p>
+              </div>
+
+              <div className="space-y-3">
+                {habitsList.map((habit) => {
+                  const todayStr = new Date().toISOString().slice(0, 10);
+                  const key = `${todayStr}_${habit.id}`;
+                  const isChecked = completedHabits[key] || false;
+
+                  return (
+                    <button
+                      key={habit.id}
+                      onClick={() => handleToggleHabit(habit.id)}
+                      className={`w-full flex items-center justify-between p-4 rounded-xl border text-left transition-all ${
+                        isChecked 
+                          ? 'bg-emerald-50/40 border-emerald-300 text-emerald-950 font-medium' 
+                          : 'bg-slate-50 border-slate-200/60 hover:bg-slate-100 text-slate-700'
+                      }`}
+                    >
+                      <div className="flex items-center gap-3">
+                        <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center transition-all shrink-0 ${
+                          isChecked ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300 bg-white'
+                        }`}>
+                          {isChecked && <Icons.Check className="w-3 h-3 stroke-[3]" />}
+                        </div>
+                        <span className={`text-xs ${isChecked ? 'line-through text-slate-400' : ''}`}>
+                          {habit.text}
+                        </span>
+                      </div>
+                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded shrink-0 ${
+                        isChecked ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'
+                      }`}>
+                        +{habit.score} pts
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {dailyScore === 100 && (
+                <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-2xl text-center space-y-2">
+                  <span className="text-3xl">🏆</span>
+                  <h4 className="text-sm font-extrabold text-emerald-950">Desinflamação Concluída com Sucesso!</h4>
+                  <p className="text-xs text-slate-500 font-light max-w-md mx-auto">
+                    Excelente! Seu corpo hoje está inundado de compostos antioxidantes e ativos reparadores. O desgaste articular não tem vez contra a consistência biológica.
+                  </p>
+                </div>
+              )}
+
+            </div>
+          )}
+
+          {/* Rodapé e Responsabilidade */}
+          <footer className="bg-slate-900 text-slate-400 rounded-3xl p-5 md:p-6 text-center text-[10px] md:text-xs space-y-2 border border-slate-950">
+            <p className="font-extrabold text-white flex items-center justify-center gap-1.5 uppercase tracking-wider text-[11px]">
+              <Icons.ShieldAlert className="w-4.5 h-4.5 text-amber-500" /> AVISO LEGAL E MÉDICO
+            </p>
+            <p className="max-w-2xl mx-auto leading-relaxed font-light text-slate-400">
+              As informações e orientações nutricionais contidas neste guia servem como propósito educacional de suporte fisiológico ao organismo. Elas não substituem consultas médicas individualizadas, exames laboratoriais periódicos e prescrições por nutricionistas habilitados. Caso possua alergias alimentares graves ou condições metabólicas crônicas específicas, consulte o seu profissional de saúde antes de incluir novos alimentos na sua rotina.
+            </p>
+            <p className="text-[10px] text-slate-500">
+              Joelho Forte em 12 Semanas - Guia Nutricional Integrado de Desinflamação Sistêmica.
+            </p>
+          </footer>
+
+        </div>
+      );
+    }
+
+    // Renderizando o App no elemento root de forma segura
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
